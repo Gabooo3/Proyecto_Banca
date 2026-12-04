@@ -1,0 +1,52 @@
+# Stack completo en un solo comando (MySQL + API Spring + Frontend React).
+# Uso:  docker compose up -d --build
+# Frontend: http://localhost:3000   API: http://localhost:8080/api   Swagger: http://localhost:8080/swagger-ui.html
+name: banquito
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: banquito
+      MYSQL_USER: banquito
+      MYSQL_PASSWORD: banquito123
+      TZ: America/Santiago
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: banquito
+      DB_PASSWORD: banquito123
+      CORS_ORIGINS: http://localhost:3000
+      TZ: America/Santiago
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080/api
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:

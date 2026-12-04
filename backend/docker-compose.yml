@@ -1,0 +1,26 @@
+# MySQL para desarrollo local en el puerto 3307.
+# Uso:  docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: banquito-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      MYSQL_DATABASE: banquito
+      MYSQL_USER: ${DB_USER:-banquito}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-banquito123}
+      TZ: America/Santiago
+    ports:
+      # 127.0.0.1: solo accesible desde este mismo PC
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:

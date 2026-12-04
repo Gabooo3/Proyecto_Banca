@@ -1,0 +1,53 @@
+# Produccion (EC2): MySQL + API en la misma maquina.
+# Uso:
+#   cp .env.prod.example .env.prod   (y completar)
+#   docker build -t banquito-api .
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+name: banquito-prod
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD en .env.prod}
+      MYSQL_DATABASE: ${DB_NAME:-banquito}
+      MYSQL_USER: ${DB_USER:-banquito}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env.prod}
+      TZ: America/Santiago
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # Sin "ports": MySQL no queda expuesto fuera de la red interna de Docker
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 768m
+
+  api:
+    build: .
+    image: banquito-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-banquito}
+      DB_USER: ${DB_USER:-banquito}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PARAMS: useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env.prod}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Falta CORS_ORIGINS en .env.prod}
+      EJECUTIVO_PASSWORD: ${EJECUTIVO_PASSWORD:?Falta EJECUTIVO_PASSWORD en .env.prod}
+      CLIENTE_PASSWORD: ${CLIENTE_PASSWORD:?Falta CLIENTE_PASSWORD en .env.prod}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      TZ: America/Santiago
+    ports:
+      - "80:8080"
+    mem_limit: 900m
+
+volumes:
+  mysql_data:

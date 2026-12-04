@@ -1,0 +1,49 @@
+# Los valores sensibles se leen de variables de entorno.
+# Lo que va despues de ":" es el valor por defecto, pensado SOLO para desarrollo local.
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: banquito-api
+  datasource:
+    # MySQL local en el puerto 3307 (ver docker-compose.yml)
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:banquito}?${DB_PARAMS:createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago}
+    username: ${DB_USER:banquito}
+    password: ${DB_PASSWORD:banquito123}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+  jackson:
+    time-zone: America/Santiago
+  web:
+    # Mensajes de validacion siempre en espanol
+    locale: es
+    locale-resolver: fixed
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+    operations-sorter: method
+  default-produces-media-type: application/json
+
+app:
+  jwt:
+    # Minimo 32 caracteres. Si queda vacio se genera una clave aleatoria al iniciar.
+    secret: ${JWT_SECRET:}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  cors:
+    # Origenes permitidos separados por coma
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  seed:
+    ejecutivo-password: ${EJECUTIVO_PASSWORD:Ejecutivo123}
+    cliente-password: ${CLIENTE_PASSWORD:Cliente123}
