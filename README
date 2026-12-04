@@ -1,0 +1,20 @@
+Hola, profe este es un pequeño readme con los comandos para inicializar el servidor en el localhost:/8080.
+
+
+### Pegar esto en powershell en el caso de que tenga windows.
+
+cd $HOME\Desktop\Proyecto_Banca
+python -m http.server 8000
+
+### Linux
+
+cd ~/Desktop/Proyecto_Banca
+python3 -m http.server 8000
+
+### Comando para borrar cache o localstorage de la pagina f12 -> console -> PEGAR
+
+localStorage.clear();
+sessionStorage.clear();
+location.href = "login.html";
+
+Esop, Saludos.

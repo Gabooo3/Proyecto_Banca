@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transacciones | Banquito</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body class="bg-body-secondary">
+
+  <header class="bq-header">
+    <div class="container">
+      <div class="bq-header-inner">
+
+        <a href="dashboard.html" class="bq-logo">
+          <img src="img/logo-banquito.png" alt="Banquito"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+          <span class="bq-logo-placeholder" style="display:none;">B</span>
+          <span>Banquito</span>
+        </a>
+
+        <nav class="bq-nav">
+          <a href="dashboard.html" class="bq-nav-link">Inicio</a>
+          <a href="cuentas.html" class="bq-nav-link">Cuentas</a>
+          <a href="transacciones.html" class="bq-nav-link active">Transferencias</a>
+          <a href="transacciones.html" class="bq-nav-link">Credito</a>
+          <a href="index.html#beneficios" class="bq-nav-link">Beneficios</a>
+        </nav>
+
+        <div class="bq-header-actions">
+          <span class="small text-secondary me-2" id="navUsuario"></span>
+          <span class="badge text-bg-primary me-2" id="badgeRol"></span>
+          <button class="bq-btn-login" id="btnSalir">Cerrar sesion</button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-0" id="tituloPagina">Transacciones</h1>
+        <p class="text-secondary small mb-0" id="subtitulo"></p>
+      </div>
+      <button class="btn btn-primary" id="btnNuevo">Nueva operacion</button>
+    </div>
+
+    <div id="aviso" class="alert d-none"></div>
+
+    <div class="card mb-3 d-none" id="panelForm">
+      <div class="card-body">
+        <h2 class="h5 card-title mb-3" id="tituloForm">Nueva operacion</h2>
+
+        <div id="errorForm" class="alert alert-danger d-none"></div>
+
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label for="trxTipo" class="form-label">Tipo</label>
+            <select class="form-select" id="trxTipo">
+              <option value="deposito">Deposito</option>
+              <option value="retiro">Retiro</option>
+              <option value="transferencia">Transferencia</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="trxOrigen" class="form-label">Cuenta origen</label>
+            <select class="form-select" id="trxOrigen"></select>
+          </div>
+          <div class="col-md-4 d-none" id="wrapDestino">
+            <label for="trxDestino" class="form-label">Cuenta destino</label>
+            <select class="form-select" id="trxDestino"></select>
+          </div>
+          <div class="col-md-3">
+            <label for="trxMonto" class="form-label">Monto</label>
+            <input type="number" class="form-control" id="trxMonto" min="1" step="1">
+          </div>
+          <div class="col-md-12">
+            <label for="trxDesc" class="form-label">Descripcion (opcional)</label>
+            <input type="text" class="form-control" id="trxDesc" maxlength="120">
+          </div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <button type="button" class="btn btn-primary" id="btnGuardar">Ejecutar</button>
+          <button type="button" class="btn btn-outline-secondary" id="btnCancelar">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th class="text-end">Monto</th>
+              <th>Estado</th>
+              <th>Descripcion</th>
+              <th class="text-end d-none" id="thAcciones">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaTransacciones"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+<script>
+var SEED_TRANSACCIONES = [
+  { id:1, fecha:"2025-09-15T10:23:00", tipo:"deposito",      origen:"0012-3456-7890", destino:"0012-3456-7890", monto:250000, estado:"completada", desc:"Deposito en efectivo" },
+  { id:2, fecha:"2025-09-16T12:05:00", tipo:"transferencia", origen:"0012-3456-7890", destino:"0098-7654-3210", monto:120000, estado:"completada", desc:"Pago arriendo" },
+  { id:3, fecha:"2025-09-17T09:40:00", tipo:"retiro",        origen:"0098-7654-3210", destino:"0098-7654-3210", monto:50000,  estado:"completada", desc:"Giro cajero" },
+  { id:4, fecha:"2025-09-18T18:15:00", tipo:"transferencia", origen:"0033-4455-6677", destino:"0077-9988-7766", monto:900000, estado:"rechazada",  desc:"Saldo insuficiente" }
+];
+
+var KEY_SESION      = "banco_sesion";
+var KEY_CUENTAS     = "banco_cuentas";
+var KEY_TRANSACCION = "banco_transacciones";
+
+var transacciones = [];
+var cuentas       = [];
+var esEjecutivo   = false;
+var sesion        = null;
+
+sesion = leerSesion();
+
+if (!sesion) {
+  window.location.replace("login.html");
+} else {
+  esEjecutivo = sesion.rol === "ejecutivo";
+
+  document.getElementById("navUsuario").textContent = sesion.usuario;
+  document.getElementById("badgeRol").textContent   = esEjecutivo ? "Ejecutivo" : "Cliente";
+
+  document.getElementById("subtitulo").textContent = esEjecutivo
+    ? "Puedes registrar operaciones y reversar transacciones."
+    : "Puedes transferir entre tus cuentas y ver tu historial.";
+
+  if (esEjecutivo) {
+    document.getElementById("thAcciones").classList.remove("d-none");
+  }
+
+  cuentas       = cargarCuentas();
+  transacciones = cargarTransacciones();
+  llenarSelects();
+  pintarTabla();
+}
+
+function leerSesion() {
+  try {
+    var s = JSON.parse(sessionStorage.getItem(KEY_SESION));
+    if (!s || !s.usuario || !s.rol) return null;
+    if (s.expira && Date.now() > s.expira) {
+      sessionStorage.removeItem(KEY_SESION);
+      return null;
+    }
+    return s;
+  } catch (e) { return null; }
+}
+
+document.getElementById("btnSalir").addEventListener("click", function () {
+  sessionStorage.removeItem(KEY_SESION);
+  window.location.replace("login.html");
+});
+
+function cargarCuentas() {
+  var g = localStorage.getItem(KEY_CUENTAS);
+  if (g) { try { return JSON.parse(g); } catch (e) {} }
+  return [];
+}
+
+function guardarCuentas() {
+  localStorage.setItem(KEY_CUENTAS, JSON.stringify(cuentas));
+}
+
+function cargarTransacciones() {
+  var g = localStorage.getItem(KEY_TRANSACCION);
+  if (g) { try { return JSON.parse(g); } catch (e) {} }
+  localStorage.setItem(KEY_TRANSACCION, JSON.stringify(SEED_TRANSACCIONES));
+  return SEED_TRANSACCIONES.slice();
+}
+
+function guardarTransacciones() {
+  localStorage.setItem(KEY_TRANSACCION, JSON.stringify(transacciones));
+}
+
+function cuentasVisibles() {
+  if (esEjecutivo) return cuentas;
+  return cuentas.filter(function (c) { return c.rut === sesion.rut; });
+}
+
+function movimientosVisibles() {
+  if (esEjecutivo) return transacciones;
+  var misNum = cuentasVisibles().map(function (c) { return c.numero; });
+  return transacciones.filter(function (t) {
+    return misNum.indexOf(t.origen) !== -1 || misNum.indexOf(t.destino) !== -1;
+  });
+}
+
+function pintarTabla() {
+  var tbody  = document.getElementById("tablaTransacciones");
+  var texto  = document.getElementById("buscador") ? document.getElementById("buscador").value.trim().toLowerCase() : "";
+  var tipo   = document.getElementById("filtroTipo") ? document.getElementById("filtroTipo").value : "";
+  var estado = document.getElementById("filtroEstado") ? document.getElementById("filtroEstado").value : "";
+
+  var lista = movimientosVisibles()
+    .slice()
+    .sort(function (a, b) { return b.fecha.localeCompare(a.fecha); })
+    .filter(function (t) {
+      var okTexto = !texto ||
+        (t.origen  || "").toLowerCase().indexOf(texto) !== -1 ||
+        (t.destino || "").toLowerCase().indexOf(texto) !== -1 ||
+        (t.desc    || "").toLowerCase().indexOf(texto) !== -1;
+      return okTexto && (!tipo || t.tipo === tipo) && (!estado || t.estado === estado);
+    });
+
+  tbody.replaceChildren();
+
+  if (lista.length === 0) {
+    var tr = document.createElement("tr");
+    var td = document.createElement("td");
+    td.colSpan   = esEjecutivo ? 8 : 7;
+    td.className = "text-center text-secondary py-4";
+    td.textContent = "No hay transacciones que coincidan.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  lista.forEach(function (t) {
+    var tr = document.createElement("tr");
+
+    tr.appendChild(celda(formatoFecha(t.fecha)));
+    tr.appendChild(celda(etiquetaTipo(t.tipo)));
+    tr.appendChild(celda(t.origen));
+    tr.appendChild(celda(t.tipo === "transferencia" ? t.destino : "-"));
+    tr.appendChild(celda(formatoMonto(t.monto), "text-end"));
+
+    var tdEstado = document.createElement("td");
+    var badge    = document.createElement("span");
+    if (t.estado === "completada") {
+      badge.className = "badge text-bg-success";
+      badge.textContent = "Completada";
+    } else if (t.estado === "reversada") {
+      badge.className = "badge text-bg-warning";
+      badge.textContent = "Reversada";
+    } else {
+      badge.className = "badge text-bg-danger";
+      badge.textContent = "Rechazada";
+    }
+    tdEstado.appendChild(badge);
+    tr.appendChild(tdEstado);
+
+    tr.appendChild(celda(t.desc || "-"));
+
+    if (esEjecutivo) {
+      var tdAcc = document.createElement("td");
+      tdAcc.className = "text-end";
+      if (t.estado === "completada") {
+        var btn = document.createElement("button");
+        btn.className   = "btn btn-sm btn-outline-danger";
+        btn.textContent = "Reversar";
+        btn.addEventListener("click", function () { reversar(t.id); });
+        tdAcc.appendChild(btn);
+      } else {
+        tdAcc.textContent = "-";
+      }
+      tr.appendChild(tdAcc);
+    }
+
+    tbody.appendChild(tr);
+  });
+}
+
+function celda(texto, clase) {
+  var td = document.createElement("td");
+  td.textContent = texto;
+  if (clase) td.className = clase;
+  return td;
+}
+
+function formatoMonto(v) {
+  return new Intl.NumberFormat("es-CL", { style:"currency", currency:"CLP" }).format(v);
+}
+
+function formatoFecha(iso) {
+  var d = new Date(iso);
+  return d.toLocaleString("es-CL", { dateStyle:"short", timeStyle:"short" });
+}
+
+function etiquetaTipo(t) {
+  return t === "deposito" ? "Deposito" : t === "retiro" ? "Retiro" : "Transferencia";
+}
+
+function llenarSelects() {
+  var origen  = document.getElementById("trxOrigen");
+  var destino = document.getElementById("trxDestino");
+  var visibles = cuentasVisibles().filter(function (c) { return c.activa; });
+
+  origen.replaceChildren();
+  destino.replaceChildren();
+
+  visibles.forEach(function (c) {
+    var o1 = document.createElement("option");
+    o1.value = c.numero;
+    o1.textContent = c.numero + " - " + c.titular + " (" + formatoMonto(c.saldo) + ")";
+    origen.appendChild(o1);
+  });
+
+  cuentas.filter(function (c) { return c.activa; }).forEach(function (c) {
+    var o2 = document.createElement("option");
+    o2.value = c.numero;
+    o2.textContent = c.numero + " - " + c.titular;
+    destino.appendChild(o2);
+  });
+}
+
+document.getElementById("trxTipo").addEventListener("change", function () {
+  var wrapDestino = document.getElementById("wrapDestino");
+  if (this.value === "transferencia") wrapDestino.classList.remove("d-none");
+  else wrapDestino.classList.add("d-none");
+});
+
+document.getElementById("btnNuevo").addEventListener("click", function () {
+  document.getElementById("errorForm").classList.add("d-none");
+  document.getElementById("trxMonto").value = "";
+  document.getElementById("trxDesc").value  = "";
+  document.getElementById("panelForm").classList.remove("d-none");
+});
+document.getElementById("btnCancelar").addEventListener("click", function () {
+  document.getElementById("panelForm").classList.add("d-none");
+});
+document.getElementById("btnGuardar").addEventListener("click", ejecutarTransaccion);
+
+function ejecutarTransaccion() {
+  var tipo    = document.getElementById("trxTipo").value;
+  var origen  = document.getElementById("trxOrigen").value;
+  var destino = document.getElementById("trxDestino").value;
+  var monto   = Number(document.getElementById("trxMonto").value);
+  var desc    = document.getElementById("trxDesc").value.trim();
+
+  var error = validarTransaccion(tipo, origen, destino, monto);
+  if (error) {
+    var caja = document.getElementById("errorForm");
+    caja.textContent = error;
+    caja.classList.remove("d-none");
+    return;
+  }
+
+  var ctaOrigen  = cuentas.find(function (c) { return c.numero === origen; });
+  var ctaDestino = cuentas.find(function (c) { return c.numero === destino; });
+
+  var nuevoId = transacciones.length
+    ? Math.max.apply(null, transacciones.map(function (t) { return t.id; })) + 1
+    : 1;
+
+  var nueva = {
+    id:       nuevoId,
+    fecha:    new Date().toISOString(),
+    tipo:     tipo,
+    origen:   origen,
+    destino:  tipo === "transferencia" ? destino : origen,
+    monto:    monto,
+    estado:   "completada",
+    desc:     desc || etiquetaTipo(tipo)
+  };
+
+  if (tipo === "deposito") {
+    ctaOrigen.saldo += monto;
+  } else if (tipo === "retiro") {
+    ctaOrigen.saldo -= monto;
+  } else {
+    ctaOrigen.saldo  -= monto;
+    ctaDestino.saldo += monto;
+  }
+
+  transacciones.push(nueva);
+  guardarTransacciones();
+  guardarCuentas();
+  llenarSelects();
+  pintarTabla();
+  document.getElementById("panelForm").classList.add("d-none");
+  mostrarAviso("Operacion registrada correctamente.");
+}
+
+function validarTransaccion(tipo, origen, destino, monto) {
+  if (!Number.isFinite(monto) || monto <= 0) return "El monto debe ser mayor que 0.";
+  if (monto > 999999999) return "El monto supera el maximo permitido.";
+  if (!origen) return "Selecciona una cuenta origen.";
+  var cta = cuentas.find(function (c) { return c.numero === origen; });
+  if (!cta || !cta.activa) return "La cuenta origen no esta activa.";
+
+  if (!esEjecutivo && cta.rut !== sesion.rut) {
+    return "Solo puedes operar desde tus propias cuentas.";
+  }
+
+  if (tipo === "transferencia") {
+    if (!destino) return "Selecciona una cuenta destino.";
+    if (destino === origen) return "La cuenta destino no puede ser la misma que el origen.";
+  }
+  if ((tipo === "retiro" || tipo === "transferencia") && cta.saldo < monto)
+    return "Saldo insuficiente. Disponible: " + formatoMonto(cta.saldo) + ".";
+  return null;
+}
+
+function reversar(id) {
+  if (!esEjecutivo) return;
+
+  if (!confirm("Reversar esta transaccion? El monto se devolvera a la cuenta de origen.")) return;
+
+  var t = transacciones.find(function (x) { return x.id === id; });
+  if (!t || t.estado !== "completada") return;
+
+  var origen  = cuentas.find(function (c) { return c.numero === t.origen;  });
+  var destino = cuentas.find(function (c) { return c.numero === t.destino; });
+
+  if (t.tipo === "deposito") {
+    if (origen) origen.saldo -= t.monto;
+  } else if (t.tipo === "retiro") {
+    if (origen) origen.saldo += t.monto;
+  } else if (t.tipo === "transferencia") {
+    if (origen)  origen.saldo  += t.monto;
+    if (destino) destino.saldo -= t.monto;
+  }
+
+  t.estado = "reversada";
+
+  guardarCuentas();
+  guardarTransacciones();
+  pintarTabla();
+  mostrarAviso("Transaccion reversada. El saldo fue devuelto.");
+}
+
+function mostrarAviso(mensaje, tipo) {
+  var aviso = document.getElementById("aviso");
+  aviso.className   = "alert alert-" + (tipo || "success");
+  aviso.textContent = mensaje;
+  setTimeout(function () { aviso.classList.add("d-none"); }, 3500);
+}
+</script>
+</body>
+</html>

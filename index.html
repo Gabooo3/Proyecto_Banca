@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banquito | Tu banca digital</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ============================
+       HEADER
+       ============================ -->
+  <header class="bq-header">
+    <div class="container">
+      <div class="bq-header-inner">
+
+        <a href="index.html" class="bq-logo">
+          <!-- IMAGEN: reemplaza por tu logo -->
+          <img src="img/logo-banquito.png" alt="Banquito"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+          <span class="bq-logo-placeholder" style="display:none;">B</span>
+          <span>Banquito</span>
+        </a>
+
+        <nav class="bq-nav">
+          <a href="index.html" class="bq-nav-link active">Inicio</a>
+          <a href="login.html?destino=cuentas.html" class="bq-nav-link">Cuentas</a>
+          <a href="login.html?destino=transacciones.html" class="bq-nav-link">Transferencias</a>
+          <a href="login.html?destino=transacciones.html" class="bq-nav-link">Credito</a>
+          <a href="#beneficios" class="bq-nav-link">Beneficios</a>
+        </nav>
+
+        <div class="bq-header-actions">
+          <a href="login.html" class="bq-btn-login">Iniciar sesion</a>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================
+       CARRUSEL
+       ============================ -->
+  <section class="bq-carrusel">
+    <div class="container">
+      <div id="carruselBanquito" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#carruselBanquito" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+          <button type="button" data-bs-target="#carruselBanquito" data-bs-slide-to="1" aria-label="Slide 2"></button>
+          <button type="button" data-bs-target="#carruselBanquito" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+
+        <div class="carousel-inner">
+
+          <div class="carousel-item active">
+            <div class="bq-slide">
+              <!-- IMAGEN: img/carrusel/slide-1.jpg -->
+              <div class="bq-slide-img" style="background-image:url('img/carrusel/slide-1.jpg');"></div>
+              <div class="bq-slide-body">
+                <span class="bq-slide-tag">Beneficio exclusivo</span>
+                <h2 class="bq-slide-title">Tu primera cuenta corriente sin costo</h2>
+                <p class="bq-slide-text">Abre tu cuenta en minutos, sin papeleo y con todos los beneficios digitales de Banquito desde el primer dia.</p>
+                <a href="login.html?destino=cuentas.html" class="bq-btn-primary">Mas informacion</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="bq-slide">
+              <!-- IMAGEN: img/carrusel/slide-2.jpg -->
+              <div class="bq-slide-img" style="background-image:url('img/carrusel/slide-2.jpg');"></div>
+              <div class="bq-slide-body">
+                <span class="bq-slide-tag">Credito</span>
+                <h2 class="bq-slide-title">Credito de consumo con tasa preferente</h2>
+                <p class="bq-slide-text">Financia tus proyectos hasta en 60 cuotas con la tasa mas conveniente del mercado. Simula tu credito en linea.</p>
+                <a href="login.html?destino=transacciones.html" class="bq-btn-primary">Simular ahora</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="bq-slide">
+              <!-- IMAGEN: img/carrusel/slide-3.jpg -->
+              <div class="bq-slide-img" style="background-image:url('img/carrusel/slide-3.jpg');"></div>
+              <div class="bq-slide-body">
+                <span class="bq-slide-tag">Seguridad</span>
+                <h2 class="bq-slide-title">Transferencias seguras y al instante</h2>
+                <p class="bq-slide-text">Realiza tus transferencias en segundos con la maxima seguridad y sin comisiones entre cuentas Banquito.</p>
+                <a href="login.html?destino=transacciones.html" class="bq-btn-primary">Conocer mas</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#carruselBanquito" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Anterior</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carruselBanquito" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Siguiente</span>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       BENEFICIOS
+       ============================ -->
+  <section class="bq-section" id="beneficios">
+    <div class="container">
+
+      <h2 class="bq-section-title">Beneficios pensados para ti</h2>
+      <p class="bq-section-subtitle">Descubre todas las ventajas de ser cliente Banquito. Ahorra, gana y aprovecha descuentos exclusivos en tus marcas favoritas.</p>
+
+      <div class="bq-beneficios-grid">
+
+        <article class="bq-beneficio-card">
+          <!-- IMAGEN: img/beneficios/ben-1.jpg -->
+          <div class="bq-beneficio-img" style="background-image:url('img/beneficios/ben-1.jpg');"></div>
+          <div class="bq-beneficio-body">
+            <span class="bq-beneficio-tag">Destacado</span>
+            <h3 class="bq-beneficio-title">Autocompara</h3>
+            <p class="bq-beneficio-text">Acumula 12.000 millas y participa por entradas para tus proximos conciertos.</p>
+          </div>
+        </article>
+
+        <article class="bq-beneficio-card">
+          <div class="bq-beneficio-img" style="background-image:url('img/beneficios/ben-2.jpg');"></div>
+          <div class="bq-beneficio-body">
+            <span class="bq-beneficio-tag">Destacado</span>
+            <h3 class="bq-beneficio-title">Alianza Inmobiliaria</h3>
+            <p class="bq-beneficio-text">Mas de 200 propiedades con descuento exclusivo para clientes Banquito.</p>
+          </div>
+        </article>
+
+        <article class="bq-beneficio-card">
+          <div class="bq-beneficio-img" style="background-image:url('img/beneficios/ben-3.jpg');"></div>
+          <div class="bq-beneficio-body">
+            <span class="bq-beneficio-tag">Destacado</span>
+            <h3 class="bq-beneficio-title">Invita y gana</h3>
+            <p class="bq-beneficio-text">Trae a 2 amigos a contratar su cuenta y gana $18.000 en tu cuenta corriente.</p>
+          </div>
+        </article>
+
+        <article class="bq-beneficio-card">
+          <div class="bq-beneficio-img" style="background-image:url('img/beneficios/ben-4.jpg');"></div>
+          <div class="bq-beneficio-body">
+            <span class="bq-beneficio-tag">Musica</span>
+            <h3 class="bq-beneficio-title">La musica nos conecta</h3>
+            <p class="bq-beneficio-text">Participa por invitaciones dobles a tu proximo concierto favorito.</p>
+          </div>
+        </article>
+
+        <article class="bq-beneficio-card">
+          <div class="bq-beneficio-img" style="background-image:url('img/beneficios/ben-5.jpg');"></div>
+          <div class="bq-beneficio-body">
+            <span class="bq-beneficio-tag">Ahorro</span>
+            <h3 class="bq-beneficio-title">3 meses gratis de plan</h3>
+            <p class="bq-beneficio-text">Solicitalo con tu Plan Cuenta Corriente y comienza a ahorrar desde el primer dia.</p>
+          </div>
+        </article>
+
+        <article class="bq-beneficio-card">
+          <div class="bq-beneficio-img" style="background-image:url('img/beneficios/ben-6.jpg');"></div>
+          <div class="bq-beneficio-body">
+            <span class="bq-beneficio-tag">Recompensas</span>
+            <h3 class="bq-beneficio-title">Banquito Rewards</h3>
+            <p class="bq-beneficio-text">Es el momento de disfrutar todos los beneficios que tenemos preparados para ti.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       CATEGORIAS
+       ============================ -->
+  <section class="bq-section bq-section-alt">
+    <div class="container">
+
+      <h2 class="bq-section-title">Conoce otras categorias</h2>
+      <p class="bq-section-subtitle">Explora los beneficios disponibles segun tus intereses.</p>
+
+      <div class="bq-categorias-grid">
+        <div class="bq-categoria-item">Sabores</div>
+        <div class="bq-categoria-item">Viajes</div>
+        <div class="bq-categoria-item">Sustentable</div>
+        <div class="bq-categoria-item">Bienestar</div>
+        <div class="bq-categoria-item">Panoramas</div>
+        <div class="bq-categoria-item">Marcas</div>
+      </div>
+
+      <div class="bq-alternativas">
+
+        <div class="bq-alternativa">
+          <!-- IMAGEN: img/categorias/cat-1.jpg -->
+          <div class="bq-alternativa-img" style="background-image:url('img/categorias/cat-1.jpg');"></div>
+          <h3 class="bq-alternativa-title">Tu viaje comienza con beneficios</h3>
+          <p class="bq-alternativa-text">Disfruta descuentos desde el aeropuerto hasta tu destino.</p>
+        </div>
+
+        <div class="bq-alternativa">
+          <div class="bq-alternativa-img" style="background-image:url('img/categorias/cat-2.jpg');"></div>
+          <h3 class="bq-alternativa-title">Renueva tu auto con tasa preferencial</h3>
+          <p class="bq-alternativa-text">Financia tu vehiculo con una tasa desde 0,99% mensual.</p>
+        </div>
+
+        <div class="bq-alternativa">
+          <div class="bq-alternativa-img" style="background-image:url('img/categorias/cat-3.jpg');"></div>
+          <h3 class="bq-alternativa-title">Contrata tu Seguro de Viaje</h3>
+          <p class="bq-alternativa-text">Viaja tranquilo con la cobertura que necesitas.</p>
+        </div>
+
+      </div>
+
+      <div class="bq-categorias-cta">
+        <a href="login.html" class="bq-btn-emerald">Conoce mas beneficios</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================
+       FOOTER
+       ============================ -->
+  <footer class="bq-footer">
+    <div class="container">
+      <div class="row g-4">
+
+        <div class="col-md-3">
+          <h4>Banquito</h4>
+          <ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="login.html?destino=cuentas.html">Cuentas</a></li>
+            <li><a href="login.html?destino=transacciones.html">Transferencias</a></li>
+            <li><a href="#beneficios">Beneficios</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-3">
+          <h4>Ayuda</h4>
+          <ul>
+            <li><a href="#">Sucursales</a></li>
+            <li><a href="#">Contacto</a></li>
+            <li><a href="#">Preguntas frecuentes</a></li>
+            <li><a href="#">Centro de seguridad</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-3">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Terminos y condiciones</a></li>
+            <li><a href="#">Politica de privacidad</a></li>
+            <li><a href="#">Defensoria del cliente</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-3">
+          <h4>Siguenos</h4>
+          <ul>
+            <li><a href="#">Instagram</a></li>
+            <li><a href="#">Facebook</a></li>
+            <li><a href="#">LinkedIn</a></li>
+            <li><a href="#">X</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="bq-footer-bottom">
+        Banquito 2026. Todos los derechos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

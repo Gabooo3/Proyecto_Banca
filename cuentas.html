@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuentas | Banquito</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body class="bg-body-secondary">
+
+  <header class="bq-header">
+    <div class="container">
+      <div class="bq-header-inner">
+
+        <a href="dashboard.html" class="bq-logo">
+          <img src="img/logo-banquito.png" alt="Banquito"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+          <span class="bq-logo-placeholder" style="display:none;">B</span>
+          <span>Banquito</span>
+        </a>
+
+        <nav class="bq-nav">
+          <a href="dashboard.html" class="bq-nav-link">Inicio</a>
+          <a href="cuentas.html" class="bq-nav-link active">Cuentas</a>
+          <a href="transacciones.html" class="bq-nav-link">Transferencias</a>
+          <a href="transacciones.html" class="bq-nav-link">Credito</a>
+          <a href="index.html#beneficios" class="bq-nav-link">Beneficios</a>
+        </nav>
+
+        <div class="bq-header-actions">
+          <span class="small text-secondary me-2" id="navUsuario"></span>
+          <span class="badge text-bg-primary me-2" id="badgeRol"></span>
+          <button class="bq-btn-login" id="btnSalir">Cerrar sesion</button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-0" id="tituloPagina">Cuentas</h1>
+        <p class="text-secondary small mb-0" id="subtitulo"></p>
+      </div>
+      <button class="btn btn-primary" id="btnNuevo">Nueva cuenta</button>
+    </div>
+
+    <div class="row g-2 mb-3">
+      <div class="col-sm-7">
+        <input type="search" class="form-control" id="buscador" maxlength="60"
+               placeholder="Buscar por titular, N de cuenta o tipo">
+      </div>
+      <div class="col-sm-5">
+        <select class="form-select" id="filtroTipo">
+          <option value="">Todos los tipos</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="aviso" class="alert d-none"></div>
+
+    <div class="card mb-3 d-none" id="panelForm">
+      <div class="card-body">
+        <h2 class="h5 card-title" id="tituloForm">Nueva cuenta</h2>
+
+        <div id="errorForm" class="alert alert-danger d-none"></div>
+        <input type="hidden" id="ctaId">
+
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label for="ctaNumero" class="form-label">N de cuenta</label>
+            <input type="text" class="form-control" id="ctaNumero" maxlength="20" readonly>
+            <div class="form-text">Generado automaticamente</div>
+          </div>
+          <div class="col-md-5">
+            <label for="ctaTitular" class="form-label">Titular</label>
+            <input type="text" class="form-control" id="ctaTitular" maxlength="80">
+          </div>
+          <div class="col-md-4">
+            <label for="ctaRut" class="form-label">RUT titular</label>
+            <input type="text" class="form-control" id="ctaRut" maxlength="12" placeholder="12345678-9">
+          </div>
+          <div class="col-md-4">
+            <label for="ctaTipo" class="form-label">Tipo de producto</label>
+            <select class="form-select" id="ctaTipo">
+              <option value="Cuenta Corriente">Cuenta Corriente</option>
+              <option value="Cuenta de Ahorro">Cuenta de Ahorro</option>
+              <option value="Cuenta Vista">Cuenta Vista</option>
+              <option value="Cuenta Inversion">Cuenta Inversion</option>
+              <option value="Tarjeta de Credito">Tarjeta de Credito</option>
+              <option value="Linea de Credito">Linea de Credito</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="ctaSaldo" class="form-label">Saldo inicial</label>
+            <input type="number" class="form-control" id="ctaSaldo" min="0" step="1" value="0">
+          </div>
+          <div class="col-md-3">
+            <label for="ctaCupo" class="form-label">Cupo / limite</label>
+            <input type="number" class="form-control" id="ctaCupo" min="0" step="1" value="0">
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="ctaActiva" checked>
+              <label class="form-check-label" for="ctaActiva">Activa</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <button type="button" class="btn btn-primary" id="btnGuardar">Guardar</button>
+          <button type="button" class="btn btn-outline-secondary" id="btnCancelar">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>N Cuenta</th>
+              <th>Titular</th>
+              <th>Tipo</th>
+              <th class="text-end">Saldo</th>
+              <th class="text-end">Cupo</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaCuentas"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+<script>
+var SEED_CUENTAS = [
+  { id:1, numero:"0012-3456-7890", titular:"Juan Perez",  tipo:"Cuenta Corriente",   saldo:1250000, cupo:500000,  activa:true,  rut:"22222222-2" },
+  { id:2, numero:"0045-1122-3344", titular:"Juan Perez",  tipo:"Cuenta de Ahorro",   saldo:320000,  cupo:0,       activa:true,  rut:"22222222-2" },
+  { id:3, numero:"0033-4455-6677", titular:"Juan Perez",  tipo:"Cuenta Vista",       saldo:890000,  cupo:0,       activa:true,  rut:"22222222-2" },
+  { id:4, numero:"0066-1234-5678", titular:"Juan Perez",  tipo:"Tarjeta de Credito", saldo:0,       cupo:2000000, activa:true,  rut:"22222222-2" },
+  { id:5, numero:"0098-7654-3210", titular:"Maria Rojas", tipo:"Cuenta de Ahorro",   saldo:4850000, cupo:0,       activa:true,  rut:"33333333-3" },
+  { id:6, numero:"0077-9988-7766", titular:"Maria Rojas", tipo:"Cuenta Corriente",   saldo:980000,  cupo:1500000, activa:true,  rut:"33333333-3" },
+  { id:7, numero:"0022-8899-0011", titular:"Maria Rojas", tipo:"Cuenta Vista",       saldo:0,       cupo:0,       activa:false, rut:"33333333-3" },
+  { id:8, numero:"0011-2222-3333", titular:"Maria Rojas", tipo:"Linea de Credito",   saldo:0,       cupo:3000000, activa:true,  rut:"33333333-3" }
+];
+
+var KEY_SESION  = "banco_sesion";
+var KEY_CUENTAS = "banco_cuentas";
+
+var cuentas     = [];
+var esEjecutivo = false;
+var sesion      = null;
+
+sesion = leerSesion();
+
+if (!sesion) {
+  window.location.replace("login.html");
+} else {
+  esEjecutivo = sesion.rol === "ejecutivo";
+
+  document.getElementById("navUsuario").textContent = sesion.usuario;
+  document.getElementById("badgeRol").textContent   = esEjecutivo ? "Ejecutivo" : "Cliente";
+
+  document.getElementById("tituloPagina").textContent = esEjecutivo ? "Todas las cuentas" : "Mis cuentas";
+  document.getElementById("subtitulo").textContent    = esEjecutivo
+    ? "Administra las cuentas de todos los clientes."
+    : "Administra tus cuentas y productos bancarios.";
+
+  cuentas = cargarCuentas();
+  llenarTipos();
+  pintarTabla();
+}
+
+function leerSesion() {
+  try {
+    var s = JSON.parse(sessionStorage.getItem(KEY_SESION));
+    if (!s || !s.usuario || !s.rol) return null;
+    if (s.expira && Date.now() > s.expira) {
+      sessionStorage.removeItem(KEY_SESION);
+      return null;
+    }
+    return s;
+  } catch (e) { return null; }
+}
+
+document.getElementById("btnSalir").addEventListener("click", function () {
+  sessionStorage.removeItem(KEY_SESION);
+  window.location.replace("login.html");
+});
+
+function cargarCuentas() {
+  var g = localStorage.getItem(KEY_CUENTAS);
+  if (g) {
+    try { return JSON.parse(g); } catch (e) {}
+  }
+  localStorage.setItem(KEY_CUENTAS, JSON.stringify(SEED_CUENTAS));
+  return SEED_CUENTAS.slice();
+}
+
+function guardarCuentas() {
+  localStorage.setItem(KEY_CUENTAS, JSON.stringify(cuentas));
+}
+
+function cuentasVisibles() {
+  if (esEjecutivo) return cuentas;
+  return cuentas.filter(function (c) { return c.rut === sesion.rut; });
+}
+
+function pintarTabla() {
+  var tbody = document.getElementById("tablaCuentas");
+  var texto = document.getElementById("buscador").value.trim().toLowerCase();
+  var tipo  = document.getElementById("filtroTipo").value;
+
+  var lista = cuentasVisibles().filter(function (c) {
+    var okTexto = !texto ||
+      c.titular.toLowerCase().indexOf(texto) !== -1 ||
+      c.numero.toLowerCase().indexOf(texto) !== -1 ||
+      c.tipo.toLowerCase().indexOf(texto) !== -1;
+    return okTexto && (!tipo || c.tipo === tipo);
+  });
+
+  tbody.replaceChildren();
+
+  if (lista.length === 0) {
+    var tr = document.createElement("tr");
+    var td = document.createElement("td");
+    td.colSpan   = 7;
+    td.className = "text-center text-secondary py-4";
+    td.textContent = "No hay cuentas para mostrar.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+    return;
+  }
+
+  lista.forEach(function (c) {
+    var tr = document.createElement("tr");
+
+    tr.appendChild(celda(c.numero));
+    tr.appendChild(celda(c.titular));
+    tr.appendChild(celda(c.tipo));
+    tr.appendChild(celda(formatoMonto(c.saldo), "text-end"));
+    tr.appendChild(celda(formatoMonto(c.cupo), "text-end"));
+
+    var tdEstado = document.createElement("td");
+    var badge    = document.createElement("span");
+    badge.className   = c.activa ? "badge text-bg-success" : "badge text-bg-secondary";
+    badge.textContent = c.activa ? "Activa" : "Bloqueada";
+    tdEstado.appendChild(badge);
+    tr.appendChild(tdEstado);
+
+    var tdAcc = document.createElement("td");
+    tdAcc.className = "text-end text-nowrap";
+
+    var btnEditar = document.createElement("button");
+    btnEditar.className   = "btn btn-sm btn-outline-primary me-1";
+    btnEditar.textContent = "Editar";
+    btnEditar.addEventListener("click", function () { abrirFormulario(c.id); });
+
+    var btnEliminar = document.createElement("button");
+    btnEliminar.className   = "btn btn-sm btn-outline-danger";
+    btnEliminar.textContent = "Cerrar";
+    btnEliminar.addEventListener("click", function () { eliminar(c.id); });
+
+    tdAcc.appendChild(btnEditar);
+    tdAcc.appendChild(btnEliminar);
+    tr.appendChild(tdAcc);
+
+    tbody.appendChild(tr);
+  });
+}
+
+function celda(texto, clase) {
+  var td = document.createElement("td");
+  td.textContent = texto;
+  if (clase) td.className = clase;
+  return td;
+}
+
+function formatoMonto(valor) {
+  return new Intl.NumberFormat("es-CL", { style:"currency", currency:"CLP" }).format(valor);
+}
+
+function llenarTipos() {
+  var tipos = ["Cuenta Corriente","Cuenta de Ahorro","Cuenta Vista","Cuenta Inversion","Tarjeta de Credito","Linea de Credito"];
+  var select = document.getElementById("filtroTipo");
+  select.length = 1;
+  tipos.forEach(function (t) {
+    var opt = document.createElement("option");
+    opt.value = t;
+    opt.textContent = t;
+    select.appendChild(opt);
+  });
+}
+
+document.getElementById("buscador").addEventListener("input", pintarTabla);
+document.getElementById("filtroTipo").addEventListener("change", pintarTabla);
+
+function eliminar(id){
+  var c = cuentas.find(function (x) { return x.id === id; });
+  if (!c) return;
+
+  if (!esEjecutivo && c.rut !== sesion.rut) return;
+
+  if (!confirm("Cerrar la cuenta " + c.numero + " de " + c.titular + "? Esta accion es irreversible.")) return;
+  cuentas = cuentas.filter(function (x) { return x.id !== id; });
+  guardarCuentas();
+  pintarTabla();
+  cerrarFormulario();
+  mostrarAviso("Cuenta cerrada correctamente.");
+}
+
+function mostrarAviso(mensaje, tipo) {
+  var aviso = document.getElementById("aviso");
+  aviso.className   = "alert alert-" + (tipo || "success");
+  aviso.textContent = mensaje;
+  setTimeout(function () { aviso.classList.add("d-none"); }, 3500);
+}
+
+document.getElementById("btnNuevo").addEventListener("click", function () { abrirFormulario(null); });
+document.getElementById("btnCancelar").addEventListener("click", cerrarFormulario);
+document.getElementById("btnGuardar").addEventListener("click", guardar);
+
+function generarNumeroCuenta() {
+  var intentos = 0;
+  while (intentos < 200) {
+    var p1 = Math.floor(Math.random() * 9000) + 1000;
+    var p2 = Math.floor(Math.random() * 9000) + 1000;
+    var p3 = Math.floor(Math.random() * 9000) + 1000;
+    var num = p1 + "-" + p2 + "-" + p3;
+    if (!cuentas.some(function (c) { return c.numero === num; })) return num;
+    intentos++;
+  }
+  return String(Date.now());
+}
+
+function abrirFormulario(id) {
+  var c = id ? cuentas.find(function (x) { return x.id === id; }) : null;
+
+  if (c && !esEjecutivo && c.rut !== sesion.rut) return;
+
+  document.getElementById("errorForm").classList.add("d-none");
+  document.getElementById("tituloForm").textContent = id ? "Editar cuenta" : "Nueva cuenta";
+
+  if (c) {
+    document.getElementById("ctaNumero").value  = c.numero;
+    document.getElementById("ctaTitular").value = c.titular;
+    document.getElementById("ctaRut").value     = c.rut || "";
+    document.getElementById("ctaTipo").value    = c.tipo;
+    document.getElementById("ctaSaldo").value   = c.saldo;
+    document.getElementById("ctaCupo").value    = c.cupo;
+    document.getElementById("ctaActiva").checked = c.activa;
+  } else {
+    document.getElementById("ctaNumero").value  = generarNumeroCuenta();
+    document.getElementById("ctaTitular").value = esEjecutivo ? "" : sesion.nombre;
+    document.getElementById("ctaRut").value     = esEjecutivo ? "" : sesion.rut;
+    document.getElementById("ctaTipo").value    = "Cuenta Corriente";
+    document.getElementById("ctaSaldo").value   = 0;
+    document.getElementById("ctaCupo").value    = 0;
+    document.getElementById("ctaActiva").checked = true;
+  }
+
+  document.getElementById("ctaTitular").readOnly = !esEjecutivo;
+  document.getElementById("ctaRut").readOnly     = !esEjecutivo;
+
+  document.getElementById("ctaId").value = c ? c.id : "";
+
+  document.getElementById("panelForm").classList.remove("d-none");
+  document.getElementById("ctaTitular").focus();
+}
+
+function cerrarFormulario() {
+  document.getElementById("panelForm").classList.add("d-none");
+}
+
+function guardar() {
+  var idTexto = document.getElementById("ctaId").value;
+  var id      = idTexto ? Number(idTexto) : null;
+
+  var datos = {
+    numero:  document.getElementById("ctaNumero").value.trim(),
+    titular: document.getElementById("ctaTitular").value.trim(),
+    rut:     document.getElementById("ctaRut").value.trim(),
+    tipo:    document.getElementById("ctaTipo").value,
+    saldo:   Number(document.getElementById("ctaSaldo").value),
+    cupo:    Number(document.getElementById("ctaCupo").value),
+    activa:  document.getElementById("ctaActiva").checked
+  };
+
+  var error = validar(datos, id);
+  if (error) {
+    var caja = document.getElementById("errorForm");
+    caja.textContent = error;
+    caja.classList.remove("d-none");
+    return;
+  }
+
+  if (id) {
+    var i = cuentas.findIndex(function (x) { return x.id === id; });
+    if (!esEjecutivo) {
+      datos.rut     = cuentas[i].rut;
+      datos.titular = cuentas[i].titular;
+    }
+    cuentas[i] = Object.assign({}, cuentas[i], datos);
+    mostrarAviso("Cuenta actualizada.");
+  } else {
+    if (!esEjecutivo) {
+      datos.rut     = sesion.rut;
+      datos.titular = sesion.nombre;
+    }
+    var nuevoId = cuentas.length ? Math.max.apply(null, cuentas.map(function (x) { return x.id; })) + 1 : 1;
+    cuentas.push(Object.assign({ id: nuevoId }, datos));
+    mostrarAviso("Cuenta creada correctamente.");
+  }
+
+  guardarCuentas();
+  pintarTabla();
+  cerrarFormulario();
+}
+
+function validar(d, id) {
+  if (!d.numero) return "El N de cuenta es obligatorio.";
+  if (!/^[0-9-]{6,20}$/.test(d.numero)) return "El N de cuenta solo admite digitos y guiones (6 a 20 caracteres).";
+  if (cuentas.some(function (c) { return c.numero.toLowerCase() === d.numero.toLowerCase() && c.id !== id; }))
+    return "Ya existe otra cuenta con ese numero.";
+  if (d.titular.length < 3)  return "El titular debe tener al menos 3 caracteres.";
+  if (d.titular.length > 80) return "El titular no puede superar los 80 caracteres.";
+  if (!esEjecutivo && d.rut !== sesion.rut) return "Solo puedes crear cuentas a tu propio RUT.";
+  if (esEjecutivo && !d.rut) return "El RUT del titular es obligatorio.";
+  if (!d.tipo) return "El tipo de producto es obligatorio.";
+  if (!Number.isFinite(d.saldo) || d.saldo < 0) return "El saldo debe ser mayor o igual a 0.";
+  if (d.saldo > 999999999) return "El saldo supera el maximo permitido.";
+  if (!Number.isFinite(d.cupo) || d.cupo < 0) return "El cupo debe ser mayor o igual a 0.";
+  if (d.cupo > 999999999) return "El cupo supera el maximo permitido.";
+  return null;
+}
+</script>
+</body>
+</html>
