@@ -140,7 +140,11 @@ echo "Sitio: $FRONT_URL"
 # --- Elastic IP ----------------------------------------------------------------------
 paso "Elastic IP (IP fija para la API)"
 if [ -z "$ALLOC_ID" ] || ! aws ec2 describe-addresses --allocation-ids "$ALLOC_ID" >/dev/null 2>&1; then
-  ALLOC_ID="$(aws ec2 allocate-address --domain vpc --query AllocationId --output text)"
+  # Si quedo una IP suelta de un intento anterior se reutiliza en vez de reservar otra
+  ALLOC_ID="$(aws ec2 describe-addresses --query 'Addresses[?AssociationId==null].AllocationId | [0]' --output text)"
+  if [ -z "$ALLOC_ID" ] || [ "$ALLOC_ID" = "None" ]; then
+    ALLOC_ID="$(aws ec2 allocate-address --domain vpc --query AllocationId --output text)"
+  fi
 fi
 ELASTIC_IP="$(aws ec2 describe-addresses --allocation-ids "$ALLOC_ID" --query 'Addresses[0].PublicIp' --output text)"
 echo "IP: $ELASTIC_IP"

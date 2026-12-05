@@ -16,7 +16,7 @@ read -r -p "Se eliminara la EC2 $INSTANCE_ID, la IP $ELASTIC_IP y el bucket $BUC
 
 if [ -n "$INSTANCE_ID" ]; then
   aws ec2 terminate-instances --instance-ids "$INSTANCE_ID" >/dev/null || true
-  echo "Esperando que la EC2 termine..."
+  echo "Esperando que la EC2 termine (1 a 3 minutos, no lo canceles)..."
   aws ec2 wait instance-terminated --instance-ids "$INSTANCE_ID" || true
 fi
 [ -n "$ALLOC_ID" ] && { aws ec2 release-address --allocation-id "$ALLOC_ID" || true; }
