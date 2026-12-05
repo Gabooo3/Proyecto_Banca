@@ -184,10 +184,17 @@ aws ec2 associate-address --instance-id "$INSTANCE_ID" --allocation-id "$ALLOC_I
 echo "Encendida y con la IP $ELASTIC_IP asociada."
 
 # --- URL_PROYECTO.txt ----------------------------------------------------------------
+# Si los scripts se copiaron fuera del repositorio, el archivo se crea junto a ellos
+URL_FILE="$RAIZ/URL_PROYECTO.txt"
+if [ ! -f "$URL_FILE" ]; then
+  URL_FILE="$DIR/URL_PROYECTO.txt"
+  printf 'Banquito - URLs del proyecto en AWS\n\nFrontend:\nhttp://NOMBRE-BUCKET.s3-website-us-east-1.amazonaws.com\n\nAPI:\nhttp://ELASTIC_IP/api/health\n' > "$URL_FILE"
+fi
 sed -i \
   -e "s|^http://NOMBRE-BUCKET.s3-website-us-east-1.amazonaws.com$|$FRONT_URL|" \
   -e "s|^http://ELASTIC_IP/api/health$|http://$ELASTIC_IP/api/health|" \
-  "$RAIZ/URL_PROYECTO.txt"
+  "$URL_FILE"
+echo "URLs escritas en $URL_FILE"
 
 # --- Esperar la instalacion ------------------------------------------------------------
 paso "Instalando dentro de la EC2 (tarda entre 8 y 15 minutos). No cierres la terminal."
