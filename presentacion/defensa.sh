@@ -2,7 +2,8 @@
 # Se cargan desde ~/.defensa.sh (lo deja listo instalar-alias.sh).
 # Escribe "ayuda" para ver la lista.
 
-BQ="${BQ:-$HOME/Desktop/Proyecto_Banca_AWS/Proyecto_Banca}"
+# La raiz del proyecto se calcula desde donde esta este archivo
+BQ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JAVA_BQ="$BQ/backend/src/main/java/cl/duoc/banquito"
 FRONT_URL_BQ="http://banquito-front-471112730579.s3-website-us-east-1.amazonaws.com"
 API_URL_BQ="http://32.196.199.230/api"
@@ -16,10 +17,6 @@ _ir() {
   for f in "$@"; do echo "-> $f"; done
 }
 
-_titulo() {
-  echo
-  echo "=== $* ==="
-}
 
 # --- Carpetas ---------------------------------------------------------------
 bq()         { _ir "$BQ" README.md; }
@@ -68,15 +65,15 @@ prohibido()  {
 }
 sintoken()   { curl -s -o /dev/null -w "GET /api/usuarios sin token -> HTTP %{http_code}\n" "$API_URL_BQ/usuarios"; }
 
-# --- Puntos de la pauta -----------------------------------------------------------
-p1() { _titulo "1. HTML y CSS"; html; echo "Despues: paginas (Home.tsx) y css (banquito.css)"; }
-p2() { _titulo "2. Validacion de formularios"; paginas; echo "Tambien: panel (Transferir.tsx, Operaciones.tsx) y conexion (utils.ts)"; }
-p3() { _titulo "3. Repositorio colaborativo"; cd "$BQ" || return; ramas; echo; historial; }
-p4() { _titulo "4. Frontend JS y responsividad"; front; echo "Despues: rutas (App.tsx) y css (buscar @media)"; }
-p5() { _titulo "5. Pruebas unitarias del front"; tests; echo "Ejecutar: pruebas   y   cobertura"; }
-p6() { _titulo "6. Backend con base de datos"; back; echo "Despues: entidades, repos, bd, dock  |  probar: salud"; }
-p7() { _titulo "7. REST y CRUD"; api; echo "Despues: conexion (api.ts) y panel (Clientes.tsx)"; }
-p8() { _titulo "8. Autenticacion y roles"; config; echo "Despues: seguridad, sesion (AuthContext.tsx), comp (ProtectedRoute.tsx)  |  probar: entrar, sintoken, prohibido"; }
+# --- Puntos de la pauta (abren la carpeta del punto) ---------------------------------
+p1() { html; }
+p2() { paginas; }
+p3() { bq; }
+p4() { front; }
+p5() { tests; }
+p6() { back; }
+p7() { api; }
+p8() { config; }
 
 ayuda() {
   cat <<'TXT'

@@ -9,10 +9,7 @@ if [ -f ~/.defensa.sh ]; then
   echo "Respaldo de tus alias anteriores: ~/.defensa.sh.bak"
 fi
 
-cat > ~/.defensa.sh <<TXT
-export BQ="$RAIZ"
-. "\$BQ/presentacion/defensa.sh"
-TXT
+echo ". \"$RAIZ/presentacion/defensa.sh\"" > ~/.defensa.sh
 
 grep -q 'defensa.sh' ~/.bashrc || echo '. ~/.defensa.sh' >> ~/.bashrc
 echo "Listo. Abre una terminal nueva (o escribe: source ~/.bashrc) y prueba: ayuda"
