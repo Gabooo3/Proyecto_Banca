@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Muestra el estado del despliegue. Con --log se conecta por SSH y muestra la instalacion en vivo.
 # Uso:  bash deploy/aws-estado.sh          bash deploy/aws-estado.sh --log
+# Si se ejecuto con "sh", se vuelve a lanzar con bash
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ESTADO="$DIR/.estado-aws"

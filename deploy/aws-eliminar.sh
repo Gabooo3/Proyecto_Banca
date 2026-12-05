@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Borra TODO lo que creo aws-desplegar.sh (EC2, Elastic IP, bucket, firewall y llave).
 # Usar solo cuando ya no se necesite el despliegue (por ejemplo, despues de la evaluacion).
+# Si se ejecuto con "sh", se vuelve a lanzar con bash
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ESTADO="$DIR/.estado-aws"

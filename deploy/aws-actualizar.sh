@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Publica la ultima version de la rama en la EC2: git pull, recompila la API y vuelve a subir el frontend.
 # Uso:  bash deploy/aws-actualizar.sh
+# Si se ejecuto con "sh", se vuelve a lanzar con bash
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ESTADO="$DIR/.estado-aws"

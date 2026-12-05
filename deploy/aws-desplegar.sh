@@ -5,6 +5,8 @@
 #
 # Uso (desde la raiz del repositorio):   bash deploy/aws-desplegar.sh
 # Variables opcionales: RAMA=main TIPO=t3.small bash deploy/aws-desplegar.sh
+# Si se ejecuto con "sh", se vuelve a lanzar con bash
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 
 REGION="${REGION:-us-east-1}"

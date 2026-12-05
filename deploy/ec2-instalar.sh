@@ -2,9 +2,15 @@
 # Se ejecuta DENTRO de la EC2 como root. Lo lanza el user-data en el primer arranque
 # y deploy/aws-actualizar.sh cada vez que se quiere publicar una nueva version.
 # Se puede ejecutar varias veces sin romper nada.
+# Si se ejecuto con "sh", se vuelve a lanzar con bash
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 
 # ELASTIC_IP, BUCKET, REGION, FRONT_URL y REPO_DIR los escribe aws-desplegar.sh en el user-data
+if [ ! -f /etc/banquito.env ]; then
+  echo "Este script corre solo DENTRO de la EC2. En tu PC usa: bash deploy/aws-desplegar.sh"
+  exit 1
+fi
 # shellcheck source=/dev/null
 source /etc/banquito.env
 
