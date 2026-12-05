@@ -211,7 +211,10 @@ while [ $((SECONDS - INICIO)) -lt 1500 ]; do
     API_OK=1
     printf '\n  API lista\n'
   fi
-  if [ -z "$FRONT_OK" ] && curl -fs -m 5 "$FRONT_URL" 2>/dev/null | grep -q '<div id="root">'; then
+  # El front cuenta como publicado solo si el JS compilado apunta a esta IP
+  # (el bucket puede tener una version vieja de un despliegue anterior)
+  JS="$(curl -fs -m 5 "$FRONT_URL" 2>/dev/null | grep -o 'assets/index-[^"]*\.js' | head -n 1 || true)"
+  if [ -z "$FRONT_OK" ] && [ -n "$JS" ] && curl -fs -m 10 "$FRONT_URL/$JS" 2>/dev/null | grep -q "$ELASTIC_IP"; then
     FRONT_OK=1
     printf '\n  Frontend publicado\n'
   fi
