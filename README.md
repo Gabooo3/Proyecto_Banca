@@ -26,6 +26,8 @@ Proyecto_Banca/
 │   ├── DESPLIEGUE_TERMINAL.md   Despliegue desde la terminal
 │   ├── DESPLIEGUE_AWS.md    Despliegue desde la consola web
 │   └── DEFENSA.md           Resumen técnico para la presentación
+├── entregables/             ERS, manual, testing, APIs, guion y PPT (Word/PowerPoint)
+├── presentacion/            Atajos de terminal para la presentación (p1 a p8)
 └── URL_PROYECTO.txt         URLs del proyecto en la nube
 ```
 
@@ -95,6 +97,16 @@ listado de todas las transacciones y **reversa** de operaciones.
 
 Al iniciar sesión el ejecutivo siempre llega a su panel; el cliente vuelve a la opción que había elegido
 (por ejemplo Transferencias).
+
+## Pruebas
+
+```bash
+cd frontend
+npm test
+npm run coverage
+```
+
+Backend: `cd backend && mvn test`.
 
 ## API REST
 

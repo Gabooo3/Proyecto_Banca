@@ -59,6 +59,13 @@ entrar()     {
     -d "{\"rut\":\"${1:-22222222-2}\",\"password\":\"${2:-Cliente123}\"}"
   echo
 }
+prohibido()  {
+  local t
+  t="$(curl -s -X POST "$API_URL_BQ/auth/login" -H 'Content-Type: application/json' \
+    -d '{"rut":"22222222-2","password":"Cliente123"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')"
+  curl -s -o /dev/null -w "GET /api/usuarios con token de CLIENTE -> HTTP %{http_code}\n" \
+    -H "Authorization: Bearer $t" "$API_URL_BQ/usuarios"
+}
 sintoken()   { curl -s -o /dev/null -w "GET /api/usuarios sin token -> HTTP %{http_code}\n" "$API_URL_BQ/usuarios"; }
 
 # --- Puntos de la pauta -----------------------------------------------------------
@@ -69,7 +76,7 @@ p4() { _titulo "4. Frontend JS y responsividad"; front; echo "Despues: rutas (Ap
 p5() { _titulo "5. Pruebas unitarias del front"; tests; echo "Ejecutar: pruebas   y   cobertura"; }
 p6() { _titulo "6. Backend con base de datos"; back; echo "Despues: entidades, repos, bd, dock  |  probar: salud"; }
 p7() { _titulo "7. REST y CRUD"; api; echo "Despues: conexion (api.ts) y panel (Clientes.tsx)"; }
-p8() { _titulo "8. Autenticacion y roles"; config; echo "Despues: seguridad, sesion (AuthContext.tsx), comp (ProtectedRoute.tsx)  |  probar: entrar, sintoken"; }
+p8() { _titulo "8. Autenticacion y roles"; config; echo "Despues: seguridad, sesion (AuthContext.tsx), comp (ProtectedRoute.tsx)  |  probar: entrar, sintoken, prohibido"; }
 
 ayuda() {
   cat <<'TXT'
@@ -79,6 +86,6 @@ Carpetas:  bq front back html css paginas panel comp rutas conexion sesion tests
            api servicios entidades repos seguridad config bd dock deploy
 Comandos:  ver ARCHIVO (cat con numeros de linea)   historial   ramas
            pruebas   cobertura   salud   estado   web   swagger
-           entrar [rut clave]   sintoken
+           entrar [rut clave]   sintoken   prohibido
 TXT
 }
