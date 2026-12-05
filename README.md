@@ -21,8 +21,10 @@ Proyecto_Banca/
 │   ├── Dockerfile           Imagen Nginx con el sitio compilado
 │   └── public/img/          Imágenes del carrusel, beneficios y categorías
 ├── docker-compose.yml       Stack completo local en un comando
+├── deploy/                  Scripts para desplegar en AWS con la AWS CLI
 ├── docs/
-│   ├── DESPLIEGUE_AWS.md    Guía paso a paso del despliegue
+│   ├── DESPLIEGUE_TERMINAL.md   Despliegue desde la terminal
+│   ├── DESPLIEGUE_AWS.md    Despliegue desde la consola web
 │   └── DEFENSA.md           Resumen técnico para la presentación
 └── URL_PROYECTO.txt         URLs del proyecto en la nube
 ```
@@ -131,4 +133,6 @@ La documentación interactiva está en Swagger (`/swagger-ui.html`) cuando `SWAG
 
 ## Despliegue
 
-Ver [docs/DESPLIEGUE_AWS.md](docs/DESPLIEGUE_AWS.md).
+- Desde la terminal, sin abrir la consola de AWS (recomendado): [docs/DESPLIEGUE_TERMINAL.md](docs/DESPLIEGUE_TERMINAL.md).
+  Un solo comando: `bash deploy/aws-desplegar.sh`.
+- Paso a paso desde la consola web: [docs/DESPLIEGUE_AWS.md](docs/DESPLIEGUE_AWS.md).

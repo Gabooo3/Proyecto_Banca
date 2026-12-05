@@ -1,5 +1,8 @@
 # Despliegue de Banquito en AWS (Learner Lab)
 
+> Si tu PC no puede con la consola web, usa [DESPLIEGUE_TERMINAL.md](DESPLIEGUE_TERMINAL.md):
+> hace todo esto con un solo comando desde la terminal.
+
 Arquitectura final:
 
 ```

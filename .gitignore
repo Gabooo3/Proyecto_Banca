@@ -2,3 +2,5 @@
 .vscode/
 *.iml
 .DS_Store
+deploy/.estado-aws
+deploy/*.pem
